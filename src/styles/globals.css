@@ -372,6 +372,13 @@ body {
     text-decoration: none;
     color: white;
     font-size: 35px;
+    display: flex;
+  }
+
+  .mobile_lst_itm{
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .close{
@@ -394,6 +401,16 @@ body {
 .home_ar {
     font-size: 32px;
     text-decoration: none;
+}
+
+.itm_2{
+  width: 30px;
+  height: 30px;
+}
+
+.itm_2 img{
+  width: 100%;
+  height: 100%;
 }
 }
 

@@ -16,7 +16,6 @@ function isNewYearSeason(date = new Date()) {
   return isLateDecember || isEarlyJanuary
 }
 
-
 export default function Header() {
   const [openModal, setOpenModal] = useState(false)
   const [isNewYear, setIsNewYear] = useState(false)
@@ -25,13 +24,13 @@ export default function Header() {
   useEffect(() => {
     setIsNewYear(isNewYearSeason())
   }, [])
-//   useEffect(() => {
-//   // Проверка новогоднего периода (например, 31 декабря или 3 января)
-//   setIsNewYear(isNewYearSeason(new Date('2026-12-31')))
+  // useEffect(() => {
+  //   // Проверка новогоднего периода (например, 31 декабря или 3 января)
+  //   setIsNewYear(isNewYearSeason(new Date('2026-12-31')))
 
-//   // Проверка обычного дня (например, 24 ноября или 15 марта)
-//   // setIsNewYear(isNewYearSeason(new Date('2026-11-24')))
-// }, [])
+  //   // Проверка обычного дня (например, 24 ноября или 15 марта)
+  //   // setIsNewYear(isNewYearSeason(new Date('2026-11-24')))
+  // }, [])
 
   return (
     <header className="header_1">
@@ -43,70 +42,74 @@ export default function Header() {
       </Link>
 
       <div className="left_header">
-       <ul className="lst_1">
-  <li className='lst_itm'>
-    {isNewYear && (
-      <div className="itm_1">
-        <img src="/icons/itm_1.png" alt="" className="itm_1" />
-      </div>
-    )}
-    <Link
-      href="/"
-      className={`lnk_1 ${pathname === '/' ? 'active-link' : ''}`}
-    >
-      Home
-    </Link>
-  </li>
+        {/* Десктопное меню */}
+        <ul className="lst_1">
+          <li className="lst_itm">
+            {isNewYear && (
+              <div className="itm_1">
+                <img src="/icons/itm_1.png" alt="" className="itm_1" />
+              </div>
+            )}
+            <Link
+              href="/"
+              className={`lnk_1 ${pathname === '/' ? 'active-link' : ''}`}
+            >
+              Home
+            </Link>
+          </li>
 
-  <li className='lst_itm'>
-     {isNewYear && (
-      <div className="itm_1">
-        <img src="/icons/itm_2.png" alt="" className="itm_1" />
-      </div>
-    )}
+          <li className="lst_itm">
+            {isNewYear && (
+              <div className="itm_1">
+                <img src="/icons/itm_2.png" alt="" className="itm_1" />
+              </div>
+            )}
+            <Link
+              href="/video"
+              className={`lnk_1 ${pathname === '/video' ? 'active-link' : ''}`}
+            >
+              Video
+            </Link>
+          </li>
 
-    <Link
-      href="/video"
-      className={`lnk_1 ${pathname === '/video' ? 'active-link' : ''}`}
-    >
-      Video
-    </Link>
-  </li>
+          <li className="lst_itm">
+            {isNewYear && (
+              <div className="itm_1">
+                <img src="/icons/itm_3.png" alt="" className="itm_1" />
+              </div>
+            )}
+            <Link
+              href="/workouts"
+              className={`lnk_1 ${pathname === '/workouts' ? 'active-link' : ''}`}
+            >
+              Workouts
+            </Link>
+          </li>
 
-  <li className='lst_itm'>
-    {isNewYear && (
-      <div className="itm_1">
-        <img src="/icons/itm_3.png" alt="" className="itm_1" />
-      </div>
-    )}
+          <li className="lst_itm">
+            {isNewYear && (
+              <div className="itm_1">
+                <img src="/icons/itm_4.png" alt="" className="itm_1" />
+              </div>
+            )}
+            <Link
+              href="/stats"
+              className={`lnk_1 ${pathname === '/stats' ? 'active-link' : ''}`}
+            >
+              Statistics
+            </Link>
+          </li>
+        </ul>
 
-    <Link
-      href="/workouts"
-      className={`lnk_1 ${pathname === '/workouts' ? 'active-link' : ''}`}
-    >
-      Workouts
-    </Link>
-  </li>
-
-  <li className='lst_itm'> 
-    {isNewYear && (
-      <div className="itm_1">
-        <img src="/icons/itm_4.png" alt="" className="itm_1" />
-      </div>
-    )}
-
-    <Link
-      href="/stats"
-      className={`lnk_1 ${pathname === '/stats' ? 'active-link' : ''}`}
-    >
-      Statistics
-    </Link>
-  </li>
-</ul>
-
+        {/* Мобильное меню */}
         <div className="header_menu">
           <ul className={`header_list ${openModal ? 'active' : ''}`}>
-            <li>
+            <li className="mobile_lst_itm">
+              {isNewYear && (
+                <div className="itm_2">
+                  <img src="/icons/itm_1.png" alt="" className="itm_2" />
+                </div>
+              )}
               <Link
                 href="/"
                 className={`itm_menu ${pathname === '/' ? 'active-link' : ''}`}
@@ -116,7 +119,12 @@ export default function Header() {
               </Link>
             </li>
 
-            <li>
+            <li className="mobile_lst_itm">
+              {isNewYear && (
+                <div className="itm_2">
+                  <img src="/icons/itm_2.png" alt="" className="itm_2" />
+                </div>
+              )}
               <Link
                 href="/video"
                 className={`itm_menu ${pathname === '/video' ? 'active-link' : ''}`}
@@ -126,7 +134,12 @@ export default function Header() {
               </Link>
             </li>
 
-            <li>
+            <li className="mobile_lst_itm">
+              {isNewYear && (
+                <div className="itm_2">
+                  <img src="/icons/itm_3.png" alt="" className="itm_2" />
+                </div>
+              )}
               <Link
                 href="/workouts"
                 className={`itm_menu ${pathname === '/workouts' ? 'active-link' : ''}`}
@@ -136,7 +149,12 @@ export default function Header() {
               </Link>
             </li>
 
-            <li>
+            <li className="mobile_lst_itm">
+              {isNewYear && (
+                <div className="itm_2">
+                  <img src="/icons/itm_4.png" alt="" className="itm_1" />
+                </div>
+              )}
               <Link
                 href="/stats"
                 className={`itm_menu ${pathname === '/stats' ? 'active-link' : ''}`}
@@ -152,8 +170,7 @@ export default function Header() {
           </ul>
 
           <div className="menu_b" onClick={() => setOpenModal(!openModal)}>
-            {/* <img src="/icons/menu.png" alt="menu" />/ */}
-            <img src="/icons/menu_white.png" alt="menu" />
+           <img src="/icons/menu_white.png" alt="menu" />
           </div>
         </div>
       </div>
