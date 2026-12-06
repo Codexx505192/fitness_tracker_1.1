@@ -307,6 +307,24 @@ body {
 }
 
 
+
+.logoClassic {
+  font-weight: 700;
+}
+
+.logoWinter {
+  font-weight: 700;
+  color: #38bdf8;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+.logoNewYear {
+  font-weight: 700;
+  color: #d62828;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.45);
+}
+
+
 @media (max-width: 1200px) {
   .container{
     width: 900px;
