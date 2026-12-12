@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Plus, CheckCircle, Dumbbell } from 'lucide-react';
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import Header from "@/components/Header/Header";
+import Link from 'next/link';
 
 
 export default function Home() {
@@ -40,7 +41,8 @@ export default function Home() {
 
   return (
     <main>
-      <div className="container">
+      <section>
+        <div className="container">
         <Header />
         
         
@@ -87,6 +89,22 @@ export default function Home() {
           {exercises.length === 0 && <p style={{ textAlign: 'center', color: '#64748b', margin: '32px 0' }}>Список пуст.</p>}
         </div>
       </div>
+      </section>
+
+      <section>
+        <div className="container">
+          <div className="pushup_block">
+             <div className="pushUps_itm">
+              <img src="./img/pushUps.png" alt="" />
+             </div>
+
+
+             <Link href='/push' className="lnk_2">
+              PushupCounter
+             </Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
