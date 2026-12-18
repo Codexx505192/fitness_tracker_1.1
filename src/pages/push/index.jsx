@@ -1,9 +1,6 @@
-'use client'
-
 import { useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
 import styles from './PushupCounter.module.css'
-import Link from 'next/link'
 
 function calculateAngle(a, b, c) {
   const radians =
@@ -15,13 +12,18 @@ function calculateAngle(a, b, c) {
   return angle
 }
 
-export default function PushupCounter() {
+export default function PushPage() {
   const videoRef = useRef(null)
+  const canvasRef = useRef(null)
   const landmarkerRef = useRef(null)
+  const recorderRef = useRef(null)
+  const chunksRef = useRef([])
   const rafRef = useRef(null)
+  const drawRafRef = useRef(null)
 
   const stageRef = useRef('up')
   const lastCountTimeRef = useRef(0)
+  const latestHudRef = useRef({ count: 0, angle: 180, stage: 'up' })
 
   const [count, setCount] = useState(0)
   const [angle, setAngle] = useState(180)
@@ -29,6 +31,18 @@ export default function PushupCounter() {
   const [status, setStatus] = useState('Загрузка модели...')
   const [isReady, setIsReady] = useState(false)
   const [isRunning, setIsRunning] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const [videoUrl, setVideoUrl] = useState(null)
+
+  useEffect(() => {
+    latestHudRef.current = { count, angle, stage }
+  }, [count, angle, stage])
+
+  useEffect(() => {
+    return () => {
+      if (videoUrl) URL.revokeObjectURL(videoUrl)
+    }
+  }, [videoUrl])
 
   useEffect(() => {
     let isMounted = true
@@ -65,10 +79,91 @@ export default function PushupCounter() {
 
     return () => {
       isMounted = false
+      stopRecording()
       stopCamera()
       landmarkerRef.current?.close()
     }
   }, [])
+
+  const pickMimeType = () => {
+    const candidates = [
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm',
+      'video/mp4',
+    ]
+    return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || ''
+  }
+
+  const startRecording = () => {
+    const video = videoRef.current
+    const canvas = canvasRef.current
+    if (!video || !canvas || !isRunning || isRecording) return
+
+    canvas.width = video.videoWidth || 640
+    canvas.height = video.videoHeight || 480
+
+    const ctx = canvas.getContext('2d')
+
+    const drawFrame = () => {
+      if (!recorderRef.current || recorderRef.current.state === 'inactive') return
+
+      ctx.save()
+      ctx.scale(-1, 1)
+      ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height)
+      ctx.restore()
+
+      const { count: c, angle: a, stage: s } = latestHudRef.current
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'
+      ctx.fillRect(16, 16, 240, 84)
+
+      ctx.fillStyle = '#ffffff'
+      ctx.font = 'bold 28px sans-serif'
+      ctx.fillText(`Отжимания: ${c}`, 28, 52)
+
+      ctx.font = '16px sans-serif'
+      ctx.fillStyle = s === 'down' ? '#fbbf24' : '#34d399'
+      ctx.fillText(`${a}° · ${s === 'down' ? 'Внизу' : 'Вверху'}`, 28, 82)
+
+      drawRafRef.current = requestAnimationFrame(drawFrame)
+    }
+
+    const canvasStream = canvas.captureStream(30)
+    const mimeType = pickMimeType()
+    const recorder = new MediaRecorder(
+      canvasStream,
+      mimeType ? { mimeType } : undefined
+    )
+
+    chunksRef.current = []
+    recorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunksRef.current.push(e.data)
+    }
+
+    recorder.onstop = () => {
+      if (drawRafRef.current) cancelAnimationFrame(drawRafRef.current)
+      const blob = new Blob(chunksRef.current, {
+        type: recorder.mimeType || 'video/webm',
+      })
+      setVideoUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev)
+        return URL.createObjectURL(blob)
+      })
+      setIsRecording(false)
+    }
+
+    recorderRef.current = recorder
+    recorder.start(250)
+    setIsRecording(true)
+    drawFrame()
+  }
+
+  const stopRecording = () => {
+    if (drawRafRef.current) cancelAnimationFrame(drawRafRef.current)
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.stop()
+    }
+  }
 
   const startCamera = async () => {
     if (!landmarkerRef.current) return
@@ -91,6 +186,7 @@ export default function PushupCounter() {
   }
 
   const stopCamera = () => {
+    stopRecording()
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     const stream = videoRef.current?.srcObject
     if (stream) {
@@ -217,9 +313,49 @@ export default function PushupCounter() {
         </button>
       </div>
 
-      <Link href='/' className={styles.p_lnk}>
-        вернуться домой
-      </Link>
+      {/* Скрытый canvas для склейки видео и счётчика */}
+      <canvas ref={canvasRef} style={{ display: 'none' }} />
+
+      {/* Кнопки записи видео по желанию */}
+      <div className={styles.controls}>
+        {isRunning && !isRecording && (
+          <button
+            type="button"
+            onClick={startRecording}
+            className={`${styles.btn} ${styles.btnRecord}`}
+          >
+            ● Записать видео
+          </button>
+        )}
+
+        {isRecording && (
+          <button
+            type="button"
+            onClick={stopRecording}
+            className={`${styles.btn} ${styles.btnStop}`}
+          >
+            ■ Остановить запись
+          </button>
+        )}
+      </div>
+
+      {videoUrl && (
+        <div className={styles.previewBox}>
+          <video
+            src={videoUrl}
+            controls
+            playsInline
+            className={styles.previewVideo}
+          />
+          <a
+            href={videoUrl}
+            download={`pushups-${count}.webm`}
+            className={styles.downloadLink}
+          >
+            Скачать видео
+          </a>
+        </div>
+      )}
     </section>
   )
 }
